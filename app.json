@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "BezZakładów",
+    "slug": "bez-zakladow",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "bezzakladow",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "pl.bezzakladow.app"
+    },
+    "android": {
+      "package": "pl.bezzakladow.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#1E40AF"
+      }
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
