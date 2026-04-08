@@ -19,6 +19,13 @@ export interface Goal {
   createdAt: string;
 }
 
+export interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  createdAt: string;
+}
+
 interface AppState {
   _hasHydrated: boolean;
   isOnboarded: boolean;
@@ -27,6 +34,9 @@ interface AppState {
   avgMonthlyLoss: number;     // PLN
   journal: JournalEntry[];
   goals: Goal[];
+  chatHistory: ChatMessage[];
+  notificationsEnabled: boolean;
+  notificationsRequested: boolean;
 
   setHasHydrated: (v: boolean) => void;
   completeOnboarding: (name: string, lastBetDate: string, avgMonthlyLoss: number) => void;
@@ -37,6 +47,10 @@ interface AppState {
   deleteGoal: (id: string) => void;
   setLastBetDate: (date: string) => void;
   resetProgress: (newDate: string) => void;
+  addChatMessage: (msg: { role: 'user' | 'assistant'; content: string }) => void;
+  clearChatHistory: () => void;
+  setNotificationsEnabled: (v: boolean) => void;
+  setNotificationsRequested: (v: boolean) => void;
 }
 
 export const useAppStore = create<AppState>()(
@@ -49,6 +63,9 @@ export const useAppStore = create<AppState>()(
       avgMonthlyLoss: 0,
       journal: [],
       goals: [],
+      chatHistory: [],
+      notificationsEnabled: false,
+      notificationsRequested: false,
 
       setHasHydrated: (v) => set({ _hasHydrated: v }),
 
@@ -97,8 +114,26 @@ export const useAppStore = create<AppState>()(
 
       setLastBetDate: (date) => set({ lastBetDate: date }),
 
-      resetProgress: (newDate) =>
-        set({ lastBetDate: newDate }),
+      resetProgress: (newDate) => set({ lastBetDate: newDate }),
+
+      addChatMessage: (msg) =>
+        set((state) => ({
+          chatHistory: [
+            ...state.chatHistory,
+            {
+              id: Date.now().toString() + Math.random(),
+              role: msg.role,
+              content: msg.content,
+              createdAt: new Date().toISOString(),
+            },
+          ],
+        })),
+
+      clearChatHistory: () => set({ chatHistory: [] }),
+
+      setNotificationsEnabled: (v) => set({ notificationsEnabled: v }),
+
+      setNotificationsRequested: (v) => set({ notificationsRequested: v }),
     }),
     {
       name: 'app-storage',

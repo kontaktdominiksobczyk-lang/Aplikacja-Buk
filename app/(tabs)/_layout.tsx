@@ -76,6 +76,13 @@ export default function TabsLayout() {
           tabBarIcon: ({ focused }) => <TabIcon name="bulb" focused={focused} />,
         }}
       />
+      <Tabs.Screen
+        name="chat"
+        options={{
+          title: 'Pomocnik',
+          tabBarIcon: ({ focused }) => <TabIcon name="chatbubble-ellipses" focused={focused} />,
+        }}
+      />
     </Tabs>
   );
 }

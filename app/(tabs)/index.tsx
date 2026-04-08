@@ -10,7 +10,7 @@ import {
   Platform,
   Alert,
 } from 'react-native';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -20,6 +20,10 @@ import { Colors } from '@/constants/colors';
 import { useAppStore, getDaysSince, getTotalSaved, MoodType } from '@/store/useAppStore';
 import { getCurrentMilestone, getNextMilestone } from '@/constants/milestones';
 import { getDailyQuote } from '@/constants/quotes';
+import {
+  requestNotificationPermission,
+  scheduleMotivationNotifications,
+} from '@/hooks/useNotifications';
 
 const MOOD_OPTIONS: { value: MoodType; label: string; emoji: string; color: string }[] = [
   { value: 'urge', label: 'Pokusa', emoji: '🚨', color: Colors.urge },
@@ -33,21 +37,39 @@ function formatMoney(amount: number): string {
 }
 
 export default function HomeScreen() {
-  const { userName, lastBetDate, avgMonthlyLoss, journal, addJournalEntry, resetProgress } =
-    useAppStore((s) => ({
-      userName: s.userName,
-      lastBetDate: s.lastBetDate,
-      avgMonthlyLoss: s.avgMonthlyLoss,
-      journal: s.journal,
-      addJournalEntry: s.addJournalEntry,
-      resetProgress: s.resetProgress,
-    }));
+  const {
+    userName, lastBetDate, avgMonthlyLoss, journal, addJournalEntry, resetProgress,
+    notificationsRequested, setNotificationsEnabled, setNotificationsRequested,
+  } = useAppStore((s) => ({
+    userName: s.userName,
+    lastBetDate: s.lastBetDate,
+    avgMonthlyLoss: s.avgMonthlyLoss,
+    journal: s.journal,
+    addJournalEntry: s.addJournalEntry,
+    resetProgress: s.resetProgress,
+    notificationsRequested: s.notificationsRequested,
+    setNotificationsEnabled: s.setNotificationsEnabled,
+    setNotificationsRequested: s.setNotificationsRequested,
+  }));
 
   const [days, setDays] = useState(getDaysSince(lastBetDate));
   const [quickModalVisible, setQuickModalVisible] = useState(false);
   const [quickText, setQuickText] = useState('');
   const [selectedMood, setSelectedMood] = useState<MoodType>('urge');
   const [resetModalVisible, setResetModalVisible] = useState(false);
+
+  // Poproś o powiadomienia raz przy pierwszym otwarciu ekranu
+  useEffect(() => {
+    if (notificationsRequested) return;
+    (async () => {
+      setNotificationsRequested(true);
+      const granted = await requestNotificationPermission();
+      setNotificationsEnabled(granted);
+      if (granted) {
+        await scheduleMotivationNotifications(userName, getDaysSince(lastBetDate));
+      }
+    })();
+  }, []);
 
   // Refresh days count when screen is focused
   useFocusEffect(
