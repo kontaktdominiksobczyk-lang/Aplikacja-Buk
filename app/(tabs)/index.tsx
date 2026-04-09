@@ -11,7 +11,7 @@ import {
   Alert,
 } from 'react-native';
 import { useState, useCallback, useEffect } from 'react';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -180,6 +180,30 @@ export default function HomeScreen() {
           <Text style={styles.quoteText}>"{quote.text}"</Text>
           {quote.author && <Text style={styles.quoteAuthor}>— {quote.author}</Text>}
         </View>
+
+        {/* SOS button */}
+        <TouchableOpacity
+          style={styles.sosButton}
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+            router.push('/sos');
+          }}
+          activeOpacity={0.88}
+        >
+          <LinearGradient
+            colors={['#EF4444', '#DC2626']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={styles.sosGradient}
+          >
+            <Text style={styles.sosEmoji}>🆘</Text>
+            <View style={styles.sosTextGroup}>
+              <Text style={styles.sosTitle}>Tryb SOS</Text>
+              <Text style={styles.sosSub}>Oddychanie · Uziemienie · Timer</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color="rgba(255,255,255,0.8)" />
+          </LinearGradient>
+        </TouchableOpacity>
 
         {/* Quick action: I feel an urge */}
         <TouchableOpacity
@@ -361,6 +385,26 @@ const styles = StyleSheet.create({
   quoteIcon: { marginBottom: 8 },
   quoteText: { fontSize: 15, color: Colors.textPrimary, lineHeight: 22, fontStyle: 'italic' },
   quoteAuthor: { fontSize: 12, color: Colors.textSecondary, marginTop: 8, textAlign: 'right' },
+  sosButton: {
+    borderRadius: 16,
+    marginBottom: 8,
+    overflow: 'hidden',
+    shadowColor: '#EF4444',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  sosGradient: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 18,
+    gap: 12,
+  },
+  sosEmoji: { fontSize: 28 },
+  sosTextGroup: { flex: 1 },
+  sosTitle: { fontSize: 17, fontWeight: '800', color: '#FFFFFF' },
+  sosSub: { fontSize: 12, color: 'rgba(255,255,255,0.8)', marginTop: 2 },
   urgeButton: {
     flexDirection: 'row',
     alignItems: 'center',
